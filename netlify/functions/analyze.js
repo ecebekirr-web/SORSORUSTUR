@@ -24,6 +24,7 @@ exports.handler = async (event) => {
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
+      console.error("HATA: GEMINI_API_KEY tanımlı değil.");
       return { statusCode: 500, headers, body: JSON.stringify({ error: "GEMINI_API_KEY tanımlı değil." }) };
     }
 
@@ -90,8 +91,33 @@ Eğer mod 'detail' ise:
     );
 
     const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const parsed = JSON.parse(text);
+
+    // Gemini API hata döndürürse artık sessizce {} dönmeyecek, gerçek hatayı gösterecek
+    if (!response.ok || data.error) {
+      console.error("Gemini API Hatası:", JSON.stringify(data));
+      return {
+        statusCode: response.status || 502,
+        headers,
+        body: JSON.stringify({
+          error: "Gemini API hatası",
+          detail: data.error?.message || data
+        })
+      };
+    }
+
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    if (!rawText) {
+      console.error("Gemini boş yanıt döndürdü:", JSON.stringify(data));
+      return {
+        statusCode: 502,
+        headers,
+        body: JSON.stringify({ error: "Gemini boş yanıt döndürdü.", detail: data })
+      };
+    }
+
+    // Olası ```json ... ``` markdown sarmalamasını temizle
+    const cleanText = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const parsed = JSON.parse(cleanText);
 
     return {
       statusCode: 200,
@@ -99,6 +125,7 @@ Eğer mod 'detail' ise:
       body: JSON.stringify(parsed)
     };
   } catch (err) {
+    console.error("Sunucu hatası:", err.message);
     return {
       statusCode: 500,
       headers,
