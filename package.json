@@ -1,0 +1,13 @@
+{
+  "name": "sorsorustur-backend",
+  "version": "1.0.0",
+  "description": "sorsorustur.com - AI analiz ve Affiliate XML fiyat/performans karşılaştırma altyapısı",
+  "scripts": {
+    "import:xml": "node scripts/xml_importer.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "fast-xml-parser": "^4.5.0",
+    "dotenv": "^16.4.5"
+  }
+}

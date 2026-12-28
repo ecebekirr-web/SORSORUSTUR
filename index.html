@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sorsorustur.com — Akıllı Alışveriş ve Ürün Araştırma Asistanı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Üst Başlık ve Canlı Arama Çubuğu -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="resetHome()">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-extrabold text-slate-950 text-xl shadow">S</div>
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight leading-none">sorsorustur<span class="text-emerald-400">.com</span></h1>
+              <p class="text-[11px] text-slate-400 mt-0.5">Yapay Zekâ Destekli Ürün Araştırma &amp; Karşılaştırma</p>
+            </div>
+          </div>
+          <button onclick="openDevModal()" class="md:hidden text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+            Kurulum Kodu
+          </button>
+        </div>
+
+        <form onsubmit="handleSearch(event)" class="flex-1 max-w-2xl flex gap-2">
+          <div class="relative flex-1">
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Ne araştırmak istiyorsunuz? (Örn: robot süpürge, tıraş makinesi, araba lastiği)"
+              class="w-full pl-4 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-inner"
+            />
+          </div>
+          <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-5 py-3 rounded-xl transition whitespace-nowrap shadow">
+            Araştır
+          </button>
+        </form>
+
+        <button onclick="openDevModal()" class="hidden md:inline-flex items-center gap-2 text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2.5 rounded-xl font-medium transition whitespace-nowrap">
+          <span>⚙️</span> Kurulum Kodu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana Gövde -->
+  <div class="max-w-7xl mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- Sol Kategori Menüsü -->
+    <aside class="lg:w-60 shrink-0">
+      <div class="bg-slate-900 text-white rounded-2xl p-3 lg:sticky lg:top-24 shadow-md">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 py-2 hidden lg:block">Popüler Kategoriler</p>
+        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <button onclick="quickSearch('robot süpürge')" class="cat-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition whitespace-nowrap text-left">
+            <span>🤖</span> Robot Süpürge
+          </button>
+          <button onclick="quickSearch('tıraş makinesi')" class="cat-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition whitespace-nowrap text-left">
+            <span>🪒</span> Kişisel Bakım
+          </button>
+          <button onclick="quickSearch('araba lastiği')" class="cat-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition whitespace-nowrap text-left">
+            <span>🚗</span> Oto Lastik
+          </button>
+          <button onclick="quickSearch('akıllı telefon')" class="cat-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition whitespace-nowrap text-left">
+            <span>📱</span> Telefon
+          </button>
+          <button onclick="quickSearch('kahve makinesi')" class="cat-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition whitespace-nowrap text-left">
+            <span>☕</span> Ev &amp; Mutfak
+          </button>
+          <button onclick="quickSearch('kablosuz kulaklık')" class="cat-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 transition whitespace-nowrap text-left">
+            <span>🎧</span> Elektronik
+          </button>
+        </nav>
+
+        <div class="hidden lg:block mt-4 p-3 rounded-xl bg-slate-800/70 border border-slate-700/60 text-xs text-slate-300 leading-relaxed">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="statusText" class="font-semibold text-white">Akıllı Mod</span>
+          </div>
+          Canlı API bağlantısı yoksa dahili zengin demo veritabanı otomatik devreye girer.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Sağ Çalışma Alanı -->
+    <main class="flex-1 min-w-0">
+      <!-- Karşılama Ekranı -->
+      <div id="welcomeView" class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-4">
+          ✨ Sıfır Tablo Bakımı • Çift Modlu Analiz
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Almadan önce <span class="text-emerald-600">sor, soruştur.</span></h2>
+        <p class="text-slate-500 max-w-xl mx-auto mt-3 text-sm sm:text-base leading-relaxed">
+          İster genel bir kategori yazıp onlarca marka/modeli karşılaştırın, ister tek bir model adı girip artı/eksi analizini ve kronik sorun uyarılarını anında görün.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+          <button onclick="quickSearch('robot süpürge')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-sm font-semibold text-slate-700 transition">🤖 Robot Süpürge (12 Model)</button>
+          <button onclick="quickSearch('tıraş makinesi')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-sm font-semibold text-slate-700 transition">🪒 Tıraş Makinesi (6 Model)</button>
+          <button onclick="quickSearch('araba lastiği')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-sm font-semibold text-slate-700 transition">🚗 Araba Lastiği (6 Model)</button>
+        </div>
+      </div>
+
+      <!-- Yükleniyor -->
+      <div id="loadingView" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+        <div class="w-10 h-10 border-4 border-slate-200 border-t-emerald-500 rounded-full animate-spin mx-auto mb-4"></div>
+        <p class="text-sm font-semibold text-slate-700" id="loadingText">Ürünler ve kullanıcı yorum özetleri hazırlanıyor...</p>
+      </div>
+
+      <!-- Liste / Karşılaştırma Görünümü -->
+      <div id="listView" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600" id="listCategoryBadge">Kategori Analizi</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-0.5" id="listTitle">Sonuçlar</h2>
+              <p class="text-sm text-slate-500 mt-1" id="listSummary"></p>
+            </div>
+            <div class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg self-start" id="listCountBadge">0 Model</div>
+          </div>
+
+          <!-- Filtre Çubuğu -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-3 items-center">
+            <select id="filterBrand" onchange="applyFilters()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+              <option value="">Tüm Markalar</option>
+            </select>
+            <select id="filterSegment" onchange="applyFilters()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+              <option value="">Tüm Bütçe Segmentleri</option>
+              <option value="Fiyat/Performans">Fiyat / Performans</option>
+              <option value="Orta Segment">Orta Segment</option>
+              <option value="Üst Segment">Üst Segment / Premium</option>
+            </select>
+            <select id="filterTag" onchange="applyFilters()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+              <option value="">Tüm Özellik Odakları</option>
+            </select>
+            <button onclick="clearFilters()" class="text-xs text-slate-500 hover:text-slate-800 underline ml-auto">Filtreleri Temizle</button>
+          </div>
+        </div>
+
+        <!-- Ürün Kartları Izgarası -->
+        <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <!-- Daha Fazla Göster -->
+        <div id="loadMoreWrap" class="hidden text-center pt-2">
+          <button onclick="loadMoreItems()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow transition">
+            Daha Fazla Seçenek Göster
+          </button>
+        </div>
+      </div>
+
+      <!-- Tekil Ürün Detay Görünümü -->
+      <div id="detailView" class="hidden space-y-4">
+        <button id="backToListBtn" onclick="backToList()" class="hidden inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          ← Karşılaştırma Listesine Dön
+        </button>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 pb-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600" id="detailBrand">Marka</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1" id="detailModel">Model Adı</h2>
+              <p class="text-sm font-medium text-slate-500 mt-1" id="detailPrice">Ortalama Piyasa Aralığı: -</p>
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-xl self-start">
+              <span class="text-lg font-extrabold" id="detailScore">4.7</span>
+              <span class="text-xs font-semibold">/ 5.0<br/>Güven Puanı</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+            <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-4">
+              <h3 class="text-sm font-bold text-emerald-900 mb-2">✅ Öne Çıkan Artılar</h3>
+              <ul id="detailPros" class="space-y-1.5 text-sm text-emerald-950"></ul>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-4">
+              <h3 class="text-sm font-bold text-amber-900 mb-2">⚠️ Dikkat Edilmesi Gerekenler</h3>
+              <ul id="detailCons" class="space-y-1.5 text-sm text-amber-950"></ul>
+            </div>
+          </div>
+
+          <div id="chronicBox" class="hidden mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900">
+            <span class="font-bold">🔎 Kronik Sorun / Kullanıcı Uyarısı:</span>
+            <span id="detailChronic"></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">👍 Kimler Almalı?</p>
+              <p class="text-slate-600" id="detailBuy"></p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">👎 Kimler Uzak Durmalı?</p>
+              <p class="text-slate-600" id="detailAvoid"></p>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Canlı Fiyat ve Gerçek Kullanıcı Yorumları</p>
+            <div id="detailLinks" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Geliştirici / Kurulum Kodu Modal -->
+  <div id="devModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Netlify Canlı API Bağlantısı</h3>
+        <button onclick="closeDevModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        Bu <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> dosyası, otomatik olarak <code class="bg-slate-100 px-1.5 py-0.5 rounded">/.netlify/functions/analyze</code> adresine bağlanmayı dener. Netlify'a <strong>GEMINI_API_KEY</strong> ortam değişkenini eklediğiniz anda tüm aramalarda gerçek zamanlı yapay zekâ yanıtları üretilir.
+      </p>
+      <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto font-mono">
+        sorsorustur_backend/<br/>
+        ├── <strong>index.html</strong> (bu dosya)<br/>
+        ├── package.json<br/>
+        └── netlify/functions/analyze.js
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeDevModal()" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-xl hover:bg-slate-800">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white mt-8 py-5 text-center text-xs text-slate-400">
+    sorsorustur.com — Fiyatlar bilgilendirme amaçlı aralıktır; güncel fiyat ve stok bilgisi için mağaza butonlarını kullanın.
+  </footer>
+
+  <script>
+    // Affiliate linklerinizi ileride buraya ekleyebilirsiniz
+    const AFFILIATE_CONFIG = {
+      trendyolPrefix: "https://www.trendyol.com/sr?q=",
+      hepsiburadaPrefix: "https://www.hepsiburada.com/ara?q=",
+      amazonPrefix: "https://www.amazon.com.tr/s?k=",
+      akakcePrefix: "https://www.akakce.com/arama/?q=",
+      sikayetvarPrefix: "https://www.sikayetvar.com/arama?q=",
+      eksiPrefix: "https://eksisozluk.com/?q="
+    };
+
+    // Zengin demo veritabanı (API bağlantısı henüz aktif değilse devreye girer)
+    const DEMO_DB = {
+      "robot süpürge": {
+        category: "Robot Süpürge",
+        summary: "Türkiye pazarında en çok araştırılan 12 farklı marka ve modelin emiş gücü, moplama ve servis deneyimi özeti.",
+        items: [
+          { brand: "Roborock", model: "Q8 Max+ Çöp İstasyonlu", segment: "Orta Segment", tags: ["Çöp İstasyonlu", "Evcil Hayvan Tüyü"], priceRange: "18.500 – 22.500 TL", score: 4.8, pros: ["Çift kauçuk fırça saç dolaşmasını önlüyor", "Hızlı ve kararlı LiDAR haritalama"], cons: ["Moplama özelliği temel seviyede"], verdict: "Fiyatına göre en dengeli çöp istasyonlu modellerden." },
+          { brand: "Dreame", model: "L10s Ultra", segment: "Üst Segment", tags: ["Çöp İstasyonlu", "Paspas/Moplama Odaklı"], priceRange: "28.000 – 33.000 TL", score: 4.8, pros: ["Kendi paspasını yıkayıp sıcak havayla kurutur", "Güçlü engel tanıma kamerası"], cons: ["İstasyonu oldukça büyük"], verdict: "Paspas performansı öncelikli kullanıcıların favorisi." },
+          { brand: "Xiaomi", model: "Robot Vacuum X10+", segment: "Orta Segment", tags: ["Çöp İstasyonlu", "Paspas/Moplama Odaklı"], priceRange: "19.000 – 23.500 TL", score: 4.6, pros: ["Otomatik su dolumu ve sıcak kurutma", "Geniş yedek parça erişimi"], cons: ["Yoğun halılarda paspas kaldırma sınırlı"], verdict: "Tam otomatik istasyon isteyenler için erişilebilir fiyat." },
+          { brand: "Roborock", model: "S8 Pro Ultra", segment: "Üst Segment", tags: ["Çöp İstasyonlu", "Paspas/Moplama Odaklı", "Evcil Hayvan Tüyü"], priceRange: "42.000 – 49.000 TL", score: 4.9, pros: ["Titreşimli paspas ve halı algılama kusursuz", "Yüksek emiş gücü"], cons: ["Fiyatı çok yüksek"], verdict: "Bütçe sınırı olmayanlar için amiral gemisi." },
+          { brand: "Ecovacs", model: "Deebot T20 Omni", segment: "Üst Segment", tags: ["Çöp İstasyonlu", "Paspas/Moplama Odaklı"], priceRange: "30.000 – 35.000 TL", score: 4.6, pros: ["Sıcak suyla paspas yıkama", "Yüksek emiş gücü"], cons: ["Mobil uygulama bazen yavaşlayabiliyor"], verdict: "Hijyen odaklı sıcak su yıkama özelliğiyle öne çıkıyor." },
+          { brand: "Philips", model: "HomeRun 3000 Aqua", segment: "Orta Segment", tags: ["Sessiz Çalışma"], priceRange: "12.500 – 15.500 TL", score: 4.4, pros: ["Sessiz çalışma modu", "Yaygın yetkili servis ağı"], cons: ["Çöp boşaltma istasyonu yok"], verdict: "Güvenilir servis ağı arayanlar için sade seçenek." },
+          { brand: "Xiaomi", model: "Robot Vacuum S10T", segment: "Fiyat/Performans", tags: ["Evcil Hayvan Tüyü"], priceRange: "10.000 – 12.800 TL", score: 4.5, pros: ["8000Pa yüksek emiş gücü", "İyi pil ömrü"], cons: ["İstasyon bulunmuyor"], verdict: "Sadece güçlü süpürme isteyenlere fiyat/performans." },
+          { brand: "Anker Eufy", model: "Clean X8 Pro SES", segment: "Orta Segment", tags: ["Çöp İstasyonlu", "Evcil Hayvan Tüyü"], priceRange: "16.000 – 19.500 TL", score: 4.5, pros: ["Çift türbinli emiş ve saç kesme tarağı", "Kompakt istasyon"], cons: ["Moplama ortalama"], verdict: "Evcil hayvan sahipleri için güçlü alternatif." },
+          { brand: "Tefal", model: "X-Plorer Serie 75 S+", segment: "Orta Segment", tags: ["Çöp İstasyonlu", "Sessiz Çalışma"], priceRange: "14.500 – 17.500 TL", score: 4.3, pros: ["Yaygın servis ve yedek parça", "İnce gövde"], cons: ["Uygulama arayüzü rakiplerden geride"], verdict: "Klasik marka güvencesi isteyenlere uygun." },
+          { brand: "Samsung", model: "Jet Bot AI+", segment: "Üst Segment", tags: ["Çöp İstasyonlu", "Evcil Hayvan Tüyü"], priceRange: "33.000 – 39.000 TL", score: 4.5, pros: ["Canlı kamera izleme ve nesne tanıma", "Kaliteli filtreleme"], cons: ["Paspas özelliği yok"], verdict: "Sadece kuru süpürme ve akıllı ev entegrasyonu için." },
+          { brand: "iRobot", model: "Roomba j7+", segment: "Üst Segment", tags: ["Çöp İstasyonlu", "Evcil Hayvan Tüyü"], priceRange: "26.000 – 31.000 TL", score: 4.4, pros: ["Evcil hayvan dışkısı ve kablo algılama garantisi", "Dayanıklı malzeme"], cons: ["Ses seviyesi biraz yüksek"], verdict: "Kablo ve dağınıklık sorunu olan evler için güvenli." },
+          { brand: "Fakir", model: "Robert RS 770", segment: "Fiyat/Performans", tags: ["Sessiz Çalışma"], priceRange: "8.500 – 11.000 TL", score: 4.1, pros: ["Uygun fiyat", "Yerli servis erişimi"], cons: ["Haritalama hassasiyeti üst segmentten düşük"], verdict: "Giriş seviyesi bütçe dostu seçenek." }
+        ]
+      },
+      "tıraş makinesi": {
+        category: "Tıraş Makinesi",
+        summary: "Günlük kullanım, hassas cilt ve vücut bakımı için öne çıkan 6 popüler model.",
+        items: [
+          { brand: "Philips", model: "OneBlade QP2724/10", segment: "Fiyat/Performans", tags: ["Hassas Cilt", "Islak/Kuru"], priceRange: "1.100 – 1.500 TL", score: 4.7, pros: ["Tahrişsiz ve pratik düzeltme", "Hafif ve suya dayanıklı"], cons: ["Yedek bıçak maliyeti var"], verdict: "Kirli sakal ve hızlı düzeltme için en pratik ürün." },
+          { brand: "Braun", model: "Series 5 51-M1000s", segment: "Orta Segment", tags: ["Sinekkaydı", "Islak/Kuru"], priceRange: "3.200 – 4.100 TL", score: 4.6, pros: ["EasyClean ile bıçak sökmeden yıkama", "Güçlü motor"], cons: ["Aksesuar sayısı sınırlı"], verdict: "Günlük sinekkaydı tıraş için fiyat/performans." },
+          { brand: "Philips", model: "Series 7000 S7887/35", segment: "Üst Segment", tags: ["Hassas Cilt", "Islak/Kuru"], priceRange: "5.800 – 7.200 TL", score: 4.7, pros: ["SkinGlide koruyucu kaplama", "Temizleme istasyonu dahil"], cons: ["Çok kalın sakalda birkaç geçiş gerekebilir"], verdict: "Hassas ciltler için tahriş riski en düşük modellerden." },
+          { brand: "Braun", model: "Series 9 Pro 9465cc", segment: "Üst Segment", tags: ["Sinekkaydı", "Islak/Kuru"], priceRange: "12.500 – 15.500 TL", score: 4.9, pros: ["En yakın sinekkaydı tıraş performansı", "Uzun ömürlü folyo"], cons: ["Yüksek fiyat"], verdict: "Profesyonel seviyede konfor arayanlar için zirve." },
+          { brand: "Xiaomi", model: "Electric Shaver S301", segment: "Fiyat/Performans", tags: ["Islak/Kuru"], priceRange: "900 – 1.300 TL", score: 4.3, pros: ["Type-C şarj", "Uygun fiyat"], cons: ["Sert sakalda zorlanabilir"], verdict: "Seyahat ve bütçe dostu kullanım için ideal." },
+          { brand: "Panasonic", model: "ES-LV67 5 Bıçaklı", segment: "Üst Segment", tags: ["Sinekkaydı", "Islak/Kuru"], priceRange: "8.500 – 10.500 TL", score: 4.8, pros: ["Çok hızlı lineer motor", "Japon çeliği bıçaklar"], cons: ["Yedek başlık bulmak bazen zor"], verdict: "Kalın ve sert sakallılar için gizli favori." }
+        ]
+      },
+      "araba lastiği": {
+        category: "Oto Lastik",
+        summary: "Islak zemin güvenliği, sessizlik ve uzun ömür kriterlerine göre öne çıkan 6 popüler model.",
+        items: [
+          { brand: "Michelin", model: "Primacy 4+ 205/55 R16", segment: "Üst Segment", tags: ["Konfor & Sessiz", "Yaz Lastiği"], priceRange: "3.400 – 4.100 TL", score: 4.8, pros: ["Kısa ıslak zemin fren mesafesi", "Çok sessiz ve uzun ömürlü"], cons: ["Yanakları yumuşak, sert çukurlara dikkat edilmeli"], verdict: "Konfor ve güvenlik öncelikli sürücüler için lider." },
+          { brand: "Continental", model: "PremiumContact 7", segment: "Üst Segment", tags: ["Performans", "Yaz Lastiği"], priceRange: "3.300 – 3.950 TL", score: 4.8, pros: ["Mükemmel viraj ve ıslak yol tutuşu", "Güçlü frenleme"], cons: ["Ses seviyesi Michelin'den bir tık yüksek"], verdict: "Dinamik sürüş ve ıslak zemin güvenliği için en iyisi." },
+          { brand: "Goodyear", model: "EfficientGrip Performance 2", segment: "Orta Segment", tags: ["Konfor & Sessiz", "Yaz Lastiği"], priceRange: "2.900 – 3.500 TL", score: 4.7, pros: ["Yüksek kilometre ömrü", "Dengeli fiyat"], cons: ["Çok agresif sürüşte yumuşak kalabilir"], verdict: "Uzun yol yapanlar için fiyat/performans favorisi." },
+          { brand: "Michelin", model: "CrossClimate 2", segment: "Üst Segment", tags: ["4 Mevsim", "Konfor & Sessiz"], priceRange: "3.900 – 4.600 TL", score: 4.8, pros: ["Kış sertifikalı güçlü 4 mevsim performans", "Sessiz sürüş"], cons: ["Mevsimlik lastiğe göre pahalı"], verdict: "Lastik değiştirme zahmeti istemeyenlere en güvenli seçim." },
+          { brand: "Bridgestone", model: "Turanza 6", segment: "Orta Segment", tags: ["Performans", "Yaz Lastiği"], priceRange: "2.950 – 3.600 TL", score: 4.5, pros: ["Sağlam yanak yapısı", "Türkiye yollarına uyumlu"], cons: ["Bazı araçlarda yol sesi duyulabilir"], verdict: "Bozuk asfalt ve dayanıklılık arayanlar için ideal." },
+          { brand: "Lassa", model: "Greenways", segment: "Fiyat/Performans", tags: ["Yaz Lastiği"], priceRange: "2.100 – 2.600 TL", score: 4.2, pros: ["Ekonomik fiyat", "Yaygın bayi ağı"], cons: ["Islak zemin fren mesafesi premiumların gerisinde"], verdict: "Şehir içi ekonomik kullanım için dengeli seçenek." }
+        ]
+      }
+    };
+
+    let currentQuery = "";
+    let allListItems = [];
+    let filteredItems = [];
+    let visibleCount = 6;
+
+    function encodeQ(str) { return encodeURIComponent(str.trim()); }
+
+    function buildLinksHtml(term) {
+      const q = encodeQ(term);
+      return `
+        <a href="${AFFILIATE_CONFIG.trendyolPrefix}${q}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">Trendyol'da Gör</a>
+        <a href="${AFFILIATE_CONFIG.hepsiburadaPrefix}${q}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-bold transition">Hepsiburada'da Gör</a>
+        <a href="${AFFILIATE_CONFIG.amazonPrefix}${q}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Amazon'da Gör</a>
+        <a href="${AFFILIATE_CONFIG.akakcePrefix}${q}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">Akakçe Fiyatları</a>
+        <a href="${AFFILIATE_CONFIG.sikayetvarPrefix}${q}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Şikayetvar</a>
+        <a href="${AFFILIATE_CONFIG.eksiPrefix}${q}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">Ekşi Sözlük</a>
+      `;
+    }
+
+    function showSection(id) {
+      ["welcomeView", "loadingView", "listView", "detailView"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
+      });
+    }
+
+    function resetHome() {
+      document.getElementById("searchInput").value = "";
+      showSection("welcomeView");
+    }
+
+    function quickSearch(term) {
+      document.getElementById("searchInput").value = term;
+      runSearch(term);
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return;
+      runSearch(q);
+    }
+
+    async function runSearch(query) {
+      currentQuery = query;
+      showSection("loadingView");
+      document.getElementById("loadingText").textContent = `"${query}" için ürünler ve yorum özetleri araştırılıyor...`;
+
+      // Önce canlı Netlify Function bağlantısını dener
+      try {
+        const res = await fetch("/.netlify/functions/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, mode: "auto", exclude: [] })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && (data.type === "list" || data.type === "detail")) {
+            document.getElementById("statusDot").className = "w-2 h-2 rounded-full bg-emerald-400";
+            document.getElementById("statusText").textContent = "Canlı AI Bağlı";
+            if (data.type === "list") {
+              renderListView(data.category || query, data.summary || "", data.items || []);
+            } else {
+              renderDetailView(data, false);
+            }
+            return;
+          }
+        }
+      } catch (err) {
+        // Yerel önizlemede veya API henüz eklenmediğinde demo veritabanına geçer
+      }
+
+      // Demo eşleştirme
+      const lower = query.toLowerCase();
+      let matchedKey = Object.keys(DEMO_DB).find(k => lower.includes(k) || k.includes(lower));
+      if (!matchedKey && (lower.includes("traş") || lower.includes("tras"))) matchedKey = "tıraş makinesi";
+      if (!matchedKey && (lower.includes("lastik") || lower.includes("michelin"))) matchedKey = "araba lastiği";
+
+      if (matchedKey) {
+        const db = DEMO_DB[matchedKey];
+        renderListView(db.category, db.summary, db.items);
+      } else {
+        // Genel fallback tekil inceleme + canlı mağaza yönlendirme
+        renderDetailView({
+          brand: "Genel Araştırma",
+          model: query,
+          priceRange: "Mağaza butonlarından kontrol edin",
+          score: 4.5,
+          pros: ["Farklı mağazalardaki güncel fiyatları aşağıdaki butonlarla anında karşılaştırabilirsiniz", "Şikayetvar ve Ekşi Sözlük bağlantılarından gerçek kullanıcı deneyimlerine ulaşabilirsiniz"],
+          cons: ["Canlı AI analizi için Netlify'da GEMINI_API_KEY tanımlandığında bu alan otomatik dolacaktır"],
+          chronicIssues: "",
+          whoShouldBuy: `"${query}" hakkında satın almadan önce satıcı puanı ve garanti koşullarını kontrol eden kullanıcılar.`,
+          whoShouldAvoid: "Karşılaştırma yapmadan ilk gördüğü ilandan sipariş verenler."
+        }, false);
+      }
+    }
+
+    function renderListView(category, summary, items) {
+      allListItems = items;
+      visibleCount = 6;
+      document.getElementById("listCategoryBadge").textContent = "Kategori Karşılaştırması";
+      document.getElementById("listTitle").textContent = `${category} Seçenekleri`;
+      document.getElementById("listSummary").textContent = summary;
+
+      // Marka ve Özellik filtrelerini doldur
+      const brands = [...new Set(items.map(i => i.brand))].sort();
+      const brandSel = document.getElementById("filterBrand");
+      brandSel.innerHTML = `<option value="">Tüm Markalar</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
+
+      const tags = [...new Set(items.flatMap(i => i.tags || []))].sort();
+      const tagSel = document.getElementById("filterTag");
+      tagSel.innerHTML = `<option value="">Tüm Özellik Odakları</option>` + tags.map(t => `<option value="${t}">${t}</option>`).join("");
+
+      document.getElementById("filterSegment").value = "";
+      applyFilters();
+      showSection("listView");
+    }
+
+    function applyFilters() {
+      const b = document.getElementById("filterBrand").value;
+      const s = document.getElementById("filterSegment").value;
+      const t = document.getElementById("filterTag").value;
+
+      filteredItems = allListItems.filter(item => {
+        if (b && item.brand !== b) return false;
+        if (s && !String(item.segment || "").includes(s)) return false;
+        if (t && !(item.tags || []).includes(t)) return false;
+        return true;
+      });
+
+      document.getElementById("listCountBadge").textContent = `${filteredItems.length} Model Bulundu`;
+      renderCards();
+    }
+
+    function clearFilters() {
+      document.getElementById("filterBrand").value = "";
+      document.getElementById("filterSegment").value = "";
+      document.getElementById("filterTag").value = "";
+      visibleCount = 6;
+      applyFilters();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const toShow = filteredItems.slice(0, visibleCount);
+
+      if (toShow.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Seçtiğiniz filtrelere uygun model bulunamadı.</div>`;
+        document.getElementById("loadMoreWrap").classList.add("hidden");
+        return;
+      }
+
+      grid.innerHTML = toShow.map((item, idx) => {
+        const fullName = `${item.brand} ${item.model}`;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600 mb-1.5">${item.segment || "Model"}</span>
+                <h3 class="text-base font-extrabold text-slate-900 leading-snug">${item.brand} <span class="font-semibold text-slate-700">${item.model}</span></h3>
+                <p class="text-xs font-semibold text-emerald-700 mt-1">${item.priceRange || ""}</p>
+              </div>
+              <div class="shrink-0 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg text-xs font-extrabold">★ ${item.score || "-"}</div>
+            </div>
+
+            <p class="text-xs text-slate-600 mt-3 leading-relaxed">${item.verdict || ""}</p>
+
+            <div class="mt-3 space-y-1 text-xs">
+              ${(item.pros || []).slice(0, 2).map(p => `<p class="text-emerald-800">✓ ${p}</p>`).join("")}
+              ${(item.cons || []).slice(0, 1).map(c => `<p class="text-amber-800">• ${c}</p>`).join("")}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-2 mt-auto">
+              <button onclick="openItemDetail(${idx})" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2 px-3 rounded-lg transition">Detaylı İncele</button>
+              <a href="${AFFILIATE_CONFIG.trendyolPrefix}${encodeQ(fullName)}" target="_blank" rel="noopener" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-2 px-3 rounded-lg transition">Trendyol</a>
+              <a href="${AFFILIATE_CONFIG.hepsiburadaPrefix}${encodeQ(fullName)}" target="_blank" rel="noopener" class="bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-bold py-2 px-3 rounded-lg transition">Hepsiburada</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const remaining = filteredItems.length - visibleCount;
+      const loadWrap = document.getElementById("loadMoreWrap");
+      if (remaining > 0) {
+        loadWrap.classList.remove("hidden");
+        loadWrap.querySelector("button").textContent = `Daha Fazla Seçenek Göster (+${remaining} Model)`;
+      } else {
+        loadWrap.classList.add("hidden");
+      }
+    }
+
+    function loadMoreItems() {
+      visibleCount += 6;
+      renderCards();
+    }
+
+    function openItemDetail(idx) {
+      const item = filteredItems[idx];
+      if (!item) return;
+      renderDetailView({
+        brand: item.brand,
+        model: item.model,
+        priceRange: item.priceRange,
+        score: item.score,
+        pros: item.pros || [],
+        cons: item.cons || [],
+        chronicIssues: item.chronicIssues || "",
+        whoShouldBuy: item.verdict || "Fiyat/performans ve güvenilirlik arayan kullanıcılar.",
+        whoShouldAvoid: (item.cons && item.cons[0]) ? item.cons[0] : "Farklı bütçe/ihtiyaç önceliği olan kullanıcılar."
+      }, true);
+    }
+
+    function renderDetailView(data, fromList) {
+      document.getElementById("backToListBtn").classList.toggle("hidden", !fromList);
+      document.getElementById("detailBrand").textContent = data.brand || "Ürün";
+      document.getElementById("detailModel").textContent = data.model || "";
+      document.getElementById("detailPrice").textContent = `Ortalama Piyasa Aralığı: ${data.priceRange || "-"}`;
+      document.getElementById("detailScore").textContent = data.score || "-";
+
+      document.getElementById("detailPros").innerHTML = (data.pros || []).map(p => `<li>• ${p}</li>`).join("");
+      document.getElementById("detailCons").innerHTML = (data.cons || []).map(c => `<li>• ${c}</li>`).join("");
+
+      const chronicBox = document.getElementById("chronicBox");
+      if (data.chronicIssues) {
+        chronicBox.classList.remove("hidden");
+        document.getElementById("detailChronic").textContent = data.chronicIssues;
+      } else {
+        chronicBox.classList.add("hidden");
+      }
+
+      document.getElementById("detailBuy").textContent = data.whoShouldBuy || "-";
+      document.getElementById("detailAvoid").textContent = data.whoShouldAvoid || "-";
+      document.getElementById("detailLinks").innerHTML = buildLinksHtml(`${data.brand || ""} ${data.model || ""}`);
+
+      showSection("detailView");
+    }
+
+    function backToList() {
+      showSection("listView");
+    }
+
+    function openDevModal() { document.getElementById("devModal").classList.remove("hidden"); }
+    function closeDevModal() { document.getElementById("devModal").classList.add("hidden"); }
+  </script>
+</body>
+</html>
